@@ -237,6 +237,16 @@ async function preview(){
     status("historyStatus","History error: "+e.message,"error");
   }
 }
+ $("historyBtn").addEventListener("click",async()=>{
+  $("historyCard").classList.toggle("hidden");
+
+  if(!$("historyCard").classList.contains("hidden")){
+    await loadHistory();
+  }
+});
+
+$("historySearchBtn").addEventListener("click",loadHistory);
+$("historyRefreshBtn").addEventListener("click",loadHistory);
 $("loginBtn").addEventListener("click",async()=>{
  $("loginBtn").disabled=true;status("loginStatus","Ana shiga...");
  try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await activate(data.user);status("loginStatus","");}

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ha">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b32">
+<title>Hidayatul Adfal — Score Deletion Tool</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#17231f;background:#f3f6f4}*{box-sizing:border-box}body{margin:0}
+header{background:#123b32;color:#fff;padding:22px 18px}header>div,main{max-width:920px;margin:auto}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}h1{font-size:clamp(22px,4vw,30px);margin:7px 0}header p{margin:0;color:#d5e5de;font-size:14px}
+main{padding:22px 16px 48px}.card{background:#fff;border:1px solid #dce6e0;border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 4px 18px #183b2b0a}
+h2{font-size:18px;margin:0 0 14px}.notice{padding:12px 14px;border-radius:10px;background:#fff6df;color:#684b08;font-size:13px;line-height:1.5;margin-bottom:16px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,select{width:100%;padding:12px;border:1px solid #cbd8d0;border-radius:9px;font:inherit;background:#fff;color:#17231f}
+input:focus,select:focus{outline:2px solid #9bc9b0;border-color:#2b7651}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+button{border:0;border-radius:9px;padding:12px 16px;font-weight:700;font-size:14px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:#176b49;color:#fff}.secondary{background:#e8efeb;color:#1c4936}.danger{background:#a92c2c;color:#fff}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.muted{font-size:12px;color:#66766d;line-height:1.5}.hidden{display:none!important}
+.status{font-size:13px;margin-top:12px;line-height:1.5}.ok{color:#17633a}.err{color:#9a2b25}
+.userbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.pill{display:inline-block;background:#edf4ef;color:#20583d;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}
+.tablewrap{overflow:auto;margin-top:12px}table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{padding:10px;border-bottom:1px solid #e6ece8;text-align:left;white-space:nowrap}th{background:#f5f8f6}
+.count{font-size:14px;font-weight:700;margin-top:10px}footer{text-align:center;color:#75827b;font-size:12px;padding:8px 16px 26px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header><div><div class="eyebrow">Hidayatul Adfal Group of School</div><h1>Student Subject Scores — Permanent Deletion</h1><p>Kayan aiki na musamman don cire scores na ɗalibi guda a subject guda.</p></div></header>
+<main>
+<div class="notice"><strong>Gargaɗi:</strong> Gogewar ta dindindin ce. Idan an riga an publish result, subject ɗin zai ɓace daga report sheet. Ka duba bayanan da kyau kafin tabbatarwa.</div>
+<section class="card" id="loginCard">
+<h2>Shiga da account na makaranta</h2>
+<label for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="Email ɗinka">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<div class="actions"><button class="primary" id="loginBtn">Login</button></div><div class="status" id="loginStatus" aria-live="polite"></div>
+<p class="muted">Yi amfani da login na Live School System. Kada ka ba kowa password ɗinka.</p>
+</section>
+<section class="card hidden" id="toolCard">
+<div class="userbar"><div><h2 style="margin-bottom:5px">Zaɓi bayanan scores</h2><span class="pill" id="rolePill"></span></div><button class="secondary" id="logoutBtn">Logout</button></div>
+<div class="grid">
+<div><label for="session">Academic Session</label><select id="session"><option value="">Loading...</option></select></div>
+<div><label for="term">Term</label><select id="term"><option value="">Zaɓi Term</option></select></div>
+<div><label for="className">Class</label><select id="className"><option value="">Loading...</option></select></div>
+<div><label for="student">Student</label><select id="student" disabled><option value="">Zaɓi class da farko</option></select></div>
+<div style="grid-column:1/-1"><label for="subject">Subject</label><select id="subject" disabled><option value="">Zaɓi ɗalibi da sauran bayanai</option></select></div>
+</div>
+<div class="actions"><button class="primary" id="previewBtn">Duba scores kafin gogewa</button></div><div class="status" id="loadStatus" aria-live="polite"></div>
+</section>
+<section class="card hidden" id="previewCard">
+<h2>Tabbatar da bayanan da za a goge</h2><div id="previewSummary" class="muted"></div>
+<div id="publishedWarning" class="notice hidden" style="margin-top:12px"></div>
+<div class="count" id="rowCount"></div>
+<div class="tablewrap"><table><thead><tr><th>Student</th><th>Subject</th><th>Session</th><th>Term</th><th>Class</th><th>CA1</th><th>CA2</th><th>Exam</th><th>Total</th><th>Published</th></tr></thead><tbody id="scoreRows"></tbody></table></div>
+<div id="deleteArea" class="hidden"><label for="deleteWord">Rubuta DELETE domin tabbatarwa</label><input id="deleteWord" type="text" autocomplete="off" placeholder="DELETE">
+<div class="actions"><button class="danger" id="deleteBtn" disabled>Goge scores ɗin nan har abada</button></div>
+<p class="muted">Za a goge matching records kawai. Ba za a iya dawo da su ba sai an yi restore daga backup.</p></div>
+<div class="status" id="deleteStatus" aria-live="polite"></div>
+</section>
+</main><footer>Hidayatul Adfal School Management System · Live database</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=> {
+"use strict";
+const SUPABASE_URL="https://kpendnweidrocsnrgjyg.supabase.co";
+const SUPABASE_KEY="sb_publishable_KhLZTwN8RIqtxBvJaLjybw_57_12Ggb";
+const ALLOWED=["owner","principal_senior","principal_junior","exam_officer_junior"];
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let previewRows=[];
+function status(id,msg,type=""){const e=$(id);e.textContent=msg;e.className="status "+(type==="error"?"err":type==="success"?"ok":"");}
+function setOptions(el,items,placeholder){el.innerHTML="";const first=document.createElement("option");first.value="";first.textContent=placeholder;el.appendChild(first);items.forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;el.appendChild(o);});}
+async function getAll(makeQuery){let out=[];for(let start=0;;start+=1000){const {data,error}=await makeQuery().range(start,start+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break;}return out;}
+async function activate(user){
+ const {data:p,error}=await db.from("profiles").select("role,is_active").eq("id",user.id).single();
+ if(error)throw new Error("Ba a iya karanta profile ba: "+error.message);
+ if(!p||p.is_active!==true||!ALLOWED.includes(p.role)){await db.auth.signOut();throw new Error("Ba ka da izinin amfani da wannan kayan aiki. Teacher ba shi da izini.");}
+ $("rolePill").textContent="Role: "+p.role;$("loginCard").classList.add("hidden");$("toolCard").classList.remove("hidden");$("previewCard").classList.add("hidden");
+ await loadSelections();
+}
+async function loadSelections(){
+ status("loadStatus","Ana ɗauko sessions, terms da classes...");
+ try{
+  const rr=await getAll(()=>db.from("school_results").select("session,term"));
+  setOptions($("session"),[...new Set(rr.map(x=>x.session).filter(Boolean))].sort().reverse(),"Zaɓi Academic Session");
+  setOptions($("term"),[...new Set(rr.map(x=>x.term).filter(Boolean))].sort(),"Zaɓi Term");
+  const cc=await getAll(()=>db.from("school_classes").select("class_name").order("class_name"));
+  setOptions($("className"),[...new Set(cc.map(x=>x.class_name).filter(Boolean))],"Zaɓi Class");
+  status("loadStatus","An shirya. Zaɓi session, term, class, student da subject.");
+ }catch(e){status("loadStatus","Kuskure wajen ɗauko bayanai: "+e.message,"error");}
+}
+async function loadStudents(){
+ $("student").disabled=true;$("subject").disabled=true;$("previewCard").classList.add("hidden");
+ setOptions($("student"),[],"Ana ɗauko ɗalibai...");setOptions($("subject"),[],"Zaɓi ɗalibi da farko");
+ const cls=$("className").value;if(!cls){setOptions($("student"),[],"Zaɓi class da farko");return;}
+ const rows=await getAll(()=>db.from("school_students").select("id,full_name,admission_no").eq("class_name",cls).is("archived_at",null).order("full_name"));
+ $("student").innerHTML='<option value="">Zaɓi Student</option>';
+ rows.forEach(r=>{const o=document.createElement("option");o.value=r.id;o.textContent=r.full_name+(r.admission_no?" ("+r.admission_no+")":"");$("student").appendChild(o);});
+ $("student").disabled=false;
+}
+async function loadSubjects(){
+ $("subject").disabled=true;$("previewCard").classList.add("hidden");setOptions($("subject"),[],"Ana ɗauko subjects...");
+ const student=$("student").value,session=$("session").value,term=$("term").value,cls=$("className").value;
+ if(!student||!session||!term||!cls){setOptions($("subject"),[],"Zaɓi session, term, class da student");return;}
+ const rows=await getAll(()=>db.from("school_results").select("subject").eq("student_id",student).eq("class_name",cls).eq("session",session).eq("term",term));
+ setOptions($("subject"),[...new Set(rows.map(x=>x.subject).filter(Boolean))].sort(),"Zaɓi Subject");$("subject").disabled=false;
+}
+async function preview(){
+ $("previewCard").classList.remove("hidden");$("deleteArea").classList.add("hidden");$("deleteWord").value="";$("deleteBtn").disabled=true;status("deleteStatus","");
+ const s=$("session").value,t=$("term").value,c=$("className").value,st=$("student").value,su=$("subject").value;
+ if(!s||!t||!c||!st||!su){status("loadStatus","Ka zaɓi dukkan filayen guda biyar.","error");return;}
+ status("loadStatus","Ana duba matching records...");
+ try{
+  previewRows=await getAll(()=>db.from("school_results").select("id,student_id,student_name,class_name,subject,session,term,ca1,ca2,exam,total,published").eq("student_id",st).eq("class_name",c).eq("session",s).eq("term",t).eq("subject",su));
+  $("scoreRows").innerHTML="";$("rowCount").textContent="Exact matching rows: "+previewRows.length;
+  if(!previewRows.length){$("previewSummary").textContent="Ba a sami scores da suka dace ba.";status("loadStatus","Babu matching score records.");return;}
+  $("previewSummary").textContent=`Student: ${previewRows[0].student_name||"Selected student"} · Class: ${c} · Subject: ${su} · Session: ${s} · Term: ${t}`;
+  previewRows.forEach(r=>{const tr=document.createElement("tr");[r.student_name,r.subject,r.session,r.term,r.class_name,r.ca1,r.ca2,r.exam,r.total,r.published?"YES":"NO"].forEach(v=>{const td=document.createElement("td");td.textContent=v==null?"—":String(v);tr.appendChild(td);});$("scoreRows").appendChild(tr);});
+  const published=previewRows.some(r=>r.published===true);$("publishedWarning").classList.toggle("hidden",!published);
+  if(published)$("publishedWarning").textContent="GARGAƊI: Akwai published record. Idan ka goge su, subject ɗin zai ɓace daga published report sheet na wannan ɗalibi.";
+  $("deleteArea").classList.remove("hidden");status("loadStatus","Preview ya kammala. Ka duba bayanan sosai.");
+ }catch(e){status("loadStatus","Preview error: "+e.message,"error");}
+}
+$("loginBtn").addEventListener("click",async()=>{
+ $("loginBtn").disabled=true;status("loginStatus","Ana shiga...");
+ try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await activate(data.user);status("loginStatus","");}
+ catch(e){status("loginStatus",e.message,"error");}finally{$("loginBtn").disabled=false;}
+});
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();$("toolCard").classList.add("hidden");$("previewCard").classList.add("hidden");$("loginCard").classList.remove("hidden");$("password").value="";});
+$("className").addEventListener("change",()=>loadStudents().catch(e=>status("loadStatus",e.message,"error")));
+$("student").addEventListener("change",()=>loadSubjects().catch(e=>status("loadStatus",e.message,"error")));
+["session","term"].forEach(id=>$(id).addEventListener("change",()=>{if($("student").value)loadSubjects().catch(e=>status("loadStatus",e.message,"error"));$("previewCard").classList.add("hidden");}));
+$("previewBtn").addEventListener("click",preview);
+$("deleteWord").addEventListener("input",()=>$("deleteBtn").disabled=$("deleteWord").value.trim()!=="DELETE"||previewRows.length===0);
+$("deleteBtn").addEventListener("click",async()=>{
+ if($("deleteWord").value.trim()!=="DELETE"||!previewRows.length)return;
+ const n=previewRows.length;if(!confirm(`Ka tabbatar kana son goge ${n} matching row(s) har abada?`))return;
+ $("deleteBtn").disabled=true;status("deleteStatus","Ana aiwatar da gogewa...");
+ const args={p_student_id:$("student").value,p_class_name:$("className").value,p_session:$("session").value,p_term:$("term").value,p_subject:$("subject").value};
+ try{
+  const {data,error}=await db.rpc("school_delete_student_subject_scores",args);if(error)throw error;
+  previewRows=[];$("deleteArea").classList.add("hidden");$("scoreRows").innerHTML="";$("rowCount").textContent="An goge rows: "+Number(data);
+  $("previewSummary").textContent="An kammala gogewar records ɗin da suka dace da zaɓinka.";
+  status("deleteStatus",`An kammala. Database ta tabbatar an goge ${Number(data)} row(s).`,"success");
+  await loadSubjects();
+ }catch(e){status("deleteStatus","Ba a yi gogewar ba: "+e.message,"error");$("deleteBtn").disabled=false;}
+});
+db.auth.getSession().then(({data,error})=>{if(error)status("loginStatus",error.message,"error");else if(data.session)activate(data.session.user).catch(e=>status("loginStatus",e.message,"error"));});
+})();
+</script>
+</body></html>

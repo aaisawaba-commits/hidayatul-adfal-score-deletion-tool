@@ -253,6 +253,7 @@ $("loginBtn").addEventListener("click",async()=>{
  catch(e){status("loginStatus",e.message,"error");}finally{$("loginBtn").disabled=false;}
 });
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();$("toolCard").classList.add("hidden");$("previewCard").classList.add("hidden");$("loginCard").classList.remove("hidden");$("password").value="";});
+ $("historyCard").classList.add("hidden");
 $("className").addEventListener("change",()=>loadStudents().catch(e=>status("loadStatus",e.message,"error")));
 $("student").addEventListener("change",()=>loadSubjects().catch(e=>status("loadStatus",e.message,"error")));
 ["session","term"].forEach(id=>$(id).addEventListener("change",()=>{if($("student").value)loadSubjects().catch(e=>status("loadStatus",e.message,"error"));$("previewCard").classList.add("hidden");}));

@@ -178,6 +178,65 @@ async function preview(){
   $("deleteArea").classList.remove("hidden");status("loadStatus","Preview ya kammala. Ka duba bayanan sosai.");
  }catch(e){status("loadStatus","Preview error: "+e.message,"error");}
 }
+ async function loadHistory(){
+  status("historyStatus","Ana ɗauko tarihin gogewa...");
+  $("historyRows").innerHTML="";
+
+  try {
+    const {data,error}=await db.rpc("school_get_score_deletion_history",{
+      p_search:$("historySearch").value.trim()||null,
+      p_class_name:$("historyClass").value.trim()||null,
+      p_subject:$("historySubject").value.trim()||null,
+      p_session:$("historySession").value.trim()||null,
+      p_term:$("historyTerm").value.trim()||null,
+      p_limit:200
+    });
+
+    if(error) throw error;
+
+    const rows=data||[];
+
+    rows.forEach(r=>{
+      const tr=document.createElement("tr");
+
+      const vals=[
+        new Date(r.deleted_at).toLocaleString(),
+        r.student_name,
+        r.admission_no,
+        r.class_name,
+        r.subject,
+        r.session,
+        r.term,
+        r.ca1,
+        r.ca2,
+        r.exam,
+        r.total,
+        r.deleted_by_name,
+        r.deleted_role,
+        r.published?"YES":"NO"
+      ];
+
+      vals.forEach(v=>{
+        const td=document.createElement("td");
+        td.textContent=v==null?"—":String(v);
+        tr.appendChild(td);
+      });
+
+      $("historyRows").appendChild(tr);
+    });
+
+    $("historyCount").textContent="Records found: "+rows.length;
+
+    status(
+      "historyStatus",
+      rows.length?"An ɗauko tarihin gogewa.":"Babu tarihin da ya dace da bincikenka.",
+      "success"
+    );
+
+  } catch(e) {
+    status("historyStatus","History error: "+e.message,"error");
+  }
+}
 $("loginBtn").addEventListener("click",async()=>{
  $("loginBtn").disabled=true;status("loginStatus","Ana shiga...");
  try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await activate(data.user);status("loginStatus","");}
